@@ -1,0 +1,11 @@
+[project]
+name = "simplemake"
+compiler = "gcc"
+flags = "-O3"
+sources = ["src/main.c"]
+includes = []
+
+[dependencies]
+lib_dirs = []
+libs = []
+web_headers = []
