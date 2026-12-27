@@ -79,10 +79,10 @@ int build(){
 	}
 	
 	for (int i = 0;i < config.includes.count; i++){
-		fprintf(stream, "-I\"%s\" ", config.includes.items[i]);
+		fprintf(stream, "-I%s ", config.includes.items[i]);
 	}
 	for (int i = 0;i < config.sources.count; i++){
-		fprintf(stream, "\"%s\" ", config.sources.items[i]);
+		fprintf(stream, "%s ", config.sources.items[i]);
 	}
 	for (int i = 0; i < config.lib_dirs.count; i++){
 		fprintf(stream, "-L\"%s\" ", config.lib_dirs.items[i]);
