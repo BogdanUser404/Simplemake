@@ -17,8 +17,9 @@ int init_project(const char *name) {
 		"printf '#include <stdio.h>\\n\\nint main(void) {\\n\\tprintf(\"Hello, %s!\\\\n\");\\n\\treturn 0;\\n}\\n' > \"%s/src/main.c\" && "
 		"printf '[project]\\nname = \"%s\"\\ncompiler = \"gcc\"\\nflags = \"-Wall -Wextra -O2\"\\nsources = [\"src/main.c\"]\\nincludes = []\\n\\n[dependencies]\\nlib_dirs = []\\nlibs = []\\nweb_headers = []\\n' > \"%s/build\" && "
 		"printf '.build/\\n%s\\n*.o\\n' > \"%s/.gitignore\" && "
+		"mkdir -p \"%s/src\" &&"
 		"git -C \"%s\" init -q",
-		name, name, name, name, name, name, name, name
+		name, name, name, name, name, name, name, name, name
 	);
 
 	if (system(cmd) != 0) {
