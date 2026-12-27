@@ -39,3 +39,7 @@ Optional section.
 
 Files are saved under the same filename they have on the server.  
 You must use that exact filename when including them in your code.
+
+### `build.c`
+
+The code in `build.c` is compiled via `gcc` without any external libraries and runs BEFORE the main project build.
