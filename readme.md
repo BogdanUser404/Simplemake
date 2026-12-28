@@ -14,9 +14,8 @@ simplemake --build
 ./install.sh 
 ```
 if simplemake not installed: 
-```bash 
-./setup.sh # Global installation (requires sudo/root + toml-c.h in includes) 
-./build.sh && ./install.sh # Local installation (requires in includes) 
+```bash  
+./build.sh && ./install.sh
 ```
 
 ## Usage 
