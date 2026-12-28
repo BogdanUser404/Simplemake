@@ -8,6 +8,7 @@
 | `.build/` | Build output directory |
 | `src/` | Default directory for source files |
 | `inc/` | Default directory for header files |
+| `hooks/`| Hooks directory |
 
 ## `build`
 
@@ -40,6 +41,15 @@ Optional section.
 Files are saved under the same filename they have on the server.  
 You must use that exact filename when including them in your code.
 
-### `build.c`
+### Hooks
+Hooks allow you to run custom code before or after specific events in the build system.
+Hooks are located in the `hooks/` directory.
 
-The code in `build.c` is compiled via `gcc` without any external libraries and runs BEFORE the main project build.
+Hooks:
+| Field | Description |
+| :--- | :--- |
+| `build.c` | Runs before the build |
+| `postbuild.c` | Runs after the build |
+| `pretest.c` | Runs before tests |
+| `posttest.c` | Runs after tests, if they succeed |
+| `install.c` | Runs when the `--install` flag is passed, overriding the default build system logic |
