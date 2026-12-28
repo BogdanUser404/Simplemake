@@ -281,7 +281,7 @@ int generate_clangd(){
 int main(int argc, char **argv) {
 	check();
 	if (argc < 2){
-		fprintf(stderr, "Try run simplemake --help\n");
+		fprintf(stderr, "Try run simplemake --help");
 		return 1;
 	}
 	if (!strcmp("--help", argv[1])){
@@ -307,7 +307,7 @@ int main(int argc, char **argv) {
 		return err;
 	}
 	if (!strcmp("--clangd", argv[1])){
-		int err = install();
+		int err = generate_clangd();
 		return err;
 	}
 	if (!strcmp("--init", argv[1])){
