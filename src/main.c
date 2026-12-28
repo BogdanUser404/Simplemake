@@ -233,7 +233,7 @@ int install(){
 		size_t size = 0;
 		FILE *stream = open_memstream(&cmd, &size);
 
-		fprintf(stream, "cp .build/bin/%s ~/.local/bin/%s", config.name, config.name);
+		fprintf(stream, "mv .build/bin/%s ~/.local/bin/%s", config.name, config.name);
 		fclose(stream);
 		err = system(cmd);
 		if(err){
