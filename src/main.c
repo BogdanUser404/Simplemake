@@ -13,13 +13,13 @@
 int init_project(const char *name) {
 	char cmd[4096];
 	snprintf(cmd, sizeof(cmd),
-		"mkdir -p \"%s/src\" && "
+		"mkdir -p \"%s/src\" \"%s/hooks\" \"%s/test\" && "
+		"touch \"%s/hooks/.gitkeep\" \"%s/test/.gitkeep\" && "
 		"printf '#include <stdio.h>\\n\\nint main(void) {\\n\\tprintf(\"Hello, %s!\\\\n\");\\n\\treturn 0;\\n}\\n' > \"%s/src/main.c\" && "
 		"printf '[project]\\nname = \"%s\"\\ncompiler = \"gcc\"\\nflags = \"-Wall -Wextra -O2\"\\nsources = [\"src/main.c\"]\\nincludes = []\\n\\n[dependencies]\\nlib_dirs = []\\nlibs = []\\nweb_headers = []\\n' > \"%s/build\" && "
 		"printf '.build/\\n%s\\n*.o\\n' > \"%s/.gitignore\" && "
-		"mkdir -p \"%s/src\" &&"
 		"git -C \"%s\" init -q",
-		name, name, name, name, name, name, name, name, name
+		name, name, name, name, name, name, name, name, name, name, name, name
 	);
 
 	if (system(cmd) != 0) {
@@ -32,22 +32,21 @@ int init_project(const char *name) {
 }
 
 
-
 int build(){
 	config config;
 	char *cmd = NULL;
 	size_t size = 0;
 	FILE *stream = open_memstream(&cmd, &size);
-	system("mkdir -p .build");
 	system("mkdir -p .build/bin");
+	system("mkdir -p .build/hooks");
 
-	if (access("build.c", F_OK) == 0) {
-		int error = system("gcc build.c -o .build/build -O2");
+	if (access("hooks/build.c", F_OK) == 0) {
+		int error = system("gcc hooks/build.c -o .build/hooks/build -O2");
 		if (error != 0){
-			printf("build.c building error!\n");
+			fprintf(stderr, "hooks/build.c building error!\n");
 			return 1;
 		}
-		error = system("./.build/build");
+		error = system("./.build/hooks/build");
 		if (error != 0){
 			printf("build.c running Error!");
 			return 2;
@@ -103,9 +102,145 @@ int build(){
 		fprintf(stderr, "Compilation failed!\n");
 		return 1;
 	}
-
+	if (access("hooks/postbuild.c", F_OK) == 0) {
+		int error = system("gcc hooks/postbuild.c -o .build/hooks/postbuild -O2");
+		if (error != 0){
+			fprintf(stderr, "hooks/postbuild.c building error!\n");
+			return 1;
+		}
+		error = system("./.build/hooks/postbuild");
+		if (error != 0){
+			fprintf(stderr, "hooks/postbuild.c running Error!");
+			return 2;
+		}
+	}
 
 	return 0;
+}
+
+int run(int argc, char **argv) {
+	int err = build();
+	if (err) {
+		return err;
+	}
+
+	config config;
+	if (!parse_config("build", &config)) {
+		return 3;
+	}
+
+	char *cmd = NULL;
+	size_t size = 0;
+	FILE *stream = open_memstream(&cmd, &size);
+
+	fprintf(stream, "./.build/bin/%s", config.name);
+	for (int i = 0; i < argc; i++) {
+		fprintf(stream, " \"%s\"", argv[i]);
+	}
+	fclose(stream);
+
+	return system(cmd);
+}
+
+int test(){
+	system("mkdir -p .build/test");
+	int err = build();
+	if (err){
+		return err;
+	}
+
+	config config;
+	if (!parse_config("build", &config)) {
+		return 3;
+	}
+
+	if (access("hooks/pretest.c", F_OK) == 0) {
+		int error = system("gcc hooks/pretest.c -o .build/hooks/pretest -O2");
+		if (error != 0){
+			fprintf(stderr, "hooks/pretest.c building error!\n");
+			return 1;
+		}
+		error = system("./.build/hooks/pretest");
+		if (error != 0){
+			printf("pretest.c running Error!");
+			return 2;
+		}
+	}
+
+	char *cmd = NULL;
+	size_t size = 0;
+	FILE *stream = open_memstream(&cmd, &size);
+
+	fprintf(stream, "cp .build/bin/%s .build/test/programm", config.name);
+	fclose(stream);
+	err = system(cmd);
+	if(err){
+		return err;
+	}
+	// Compile test
+	int res = system(
+		"mkdir -p .build/test && "
+		"for f in test/*.c; do "
+		"  [ -e \"$f\" ] || continue; "
+		"  name=\"${f##*/}\"; "
+		"  out=\".build/test/${name%.c}\"; "
+		"  gcc \"$f\" -o \"$out\" && \"./$out\" || exit 1; "
+		"done"
+	);
+
+	if(res){
+		fprintf(stderr, "Test error!");
+		return res;
+	}
+
+	if (access("hooks/postest.c", F_OK) == 0) {
+		int error = system("gcc hooks/postest.c -o .build/hooks/postest -O2");
+		if (error != 0){
+			fprintf(stderr, "hooks/postest.c building error!\n");
+			return 1;
+		}
+		error = system("./.build/hooks/postest");
+		if (error != 0){
+			printf("postest.c running Error!");
+			return 2;
+		}
+	}
+	return 0;
+}
+
+int install(){
+	int err = build();
+	if(err){
+		return err;
+	}
+	if (access("hooks/install.c", F_OK) == 0) {
+		int error = system("gcc hooks/install.c -o .build/hooks/install -O2");
+		if (error != 0){
+			fprintf(stderr, "hooks/install.c building error!\n");
+			return 1;
+		}
+		error = system("./.build/hooks/install");
+		if (error != 0){
+			printf("install.c running Error!");
+			return 2;
+		}
+		return 0;
+	}
+	else{
+		config config;
+		parse_config("build", &config);
+		char *cmd = NULL;
+		size_t size = 0;
+		FILE *stream = open_memstream(&cmd, &size);
+
+		fprintf(stream, "cp .build/bin/%s ~/.local/bin/%s", config.name, config.name);
+		fclose(stream);
+		err = system(cmd);
+		if(err){
+			return err;
+		}
+		return 0;
+	}
 }
 
 int main(int argc, char **argv) {
@@ -115,13 +250,25 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 	if (!strcmp("--help", argv[1])){
-		printf("Usage:\n simplemake --build - Build project\n simplemake --init <NAME> - Init project\n simplemake --help - Show this message\n simplemake --version - Show version\n");
+		printf("Usage:\n simplemake --build - Build project\n simplemake --init <NAME> - Init project\n simplemake --help - Show this message\n simplemake --version - Show version\n simplemake --run - Run\n simplemake --test - Run Tests\n simplemake --install - Install the project");
 	}
 	if (!strcmp("--version", argv[1])){
-		printf("Simplemake v0.1\n(C) Bogdan Yachmenev\nLicense: GPLv3");
+		printf("Simplemake v0.2\n(C) Bogdan Yachmenev\nLicense: GPLv3");
 	}
 	if (!strcmp("--build", argv[1])){
 		int err = build();
+		return err;
+	}
+	if (!strcmp("--run", argv[1])){
+		int err = run(argc -2, argv +2);
+		return err;
+	}
+	if (!strcmp("--test", argv[1])){
+		int err = test();
+		return err;
+	}
+	if (!strcmp("--install", argv[1])){
+		int err = install();
 		return err;
 	}
 	if (!strcmp("--init", argv[1])){
