@@ -193,15 +193,15 @@ int test(){
 		return res;
 	}
 
-	if (access("hooks/postest.c", F_OK) == 0) {
-		int error = system("gcc hooks/postest.c -o .build/hooks/postest -O2");
+	if (access("hooks/posttest.c", F_OK) == 0) {
+		int error = system("gcc hooks/posttest.c -o .build/hooks/posttest -O2");
 		if (error != 0){
-			fprintf(stderr, "hooks/postest.c building error!\n");
+			fprintf(stderr, "hooks/posttest.c building error!\n");
 			return 1;
 		}
-		error = system("./.build/hooks/postest");
+		error = system("./.build/hooks/posttest");
 		if (error != 0){
-			printf("postest.c running Error!");
+			printf("posttest.c running Error!");
 			return 2;
 		}
 	}
@@ -253,7 +253,7 @@ int main(int argc, char **argv) {
 		printf("Usage:\n simplemake --build - Build project\n simplemake --init <NAME> - Init project\n simplemake --help - Show this message\n simplemake --version - Show version\n simplemake --run - Run\n simplemake --test - Run Tests\n simplemake --install - Install the project");
 	}
 	if (!strcmp("--version", argv[1])){
-		printf("Simplemake v0.2\n(C) Bogdan Yachmenev\nLicense: GPLv3");
+		printf("Simplemake v0.2\n(C) Bogdan Yachmenev\nLicense: GPLv3\n");
 	}
 	if (!strcmp("--build", argv[1])){
 		int err = build();
