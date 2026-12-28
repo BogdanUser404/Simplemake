@@ -3,3 +3,4 @@ CompileFlags:
     Compiler: gcc
     Add:
         - -I.build/web_headers
+        - -I.build/web_headers/toml-c.h
