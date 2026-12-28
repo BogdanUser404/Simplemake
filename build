@@ -3,7 +3,7 @@ name = "simplemake"
 compiler = "gcc"
 flags = "-O3"
 sources = ["src/main.c"]
-includes = [".build/web_headers/toml-c.h"]
+includes = []
 
 [dependencies]
 lib_dirs = []
