@@ -1,4 +1,5 @@
 #include "features.h"
+#include <math.h>
 #include <stdio.h>
 #include "../config.h"
 #include <stdbool.h>
@@ -15,6 +16,16 @@ int run(int argc, char **argv, profile profile) {
 	config config;
 	if (!parse_config("build", &config)) {
 		return 3;
+	}
+
+	if (config.type != TYPE_BIN){
+		#ifdef ПАСХАЛКА
+			fprintf(stderr, "КАК Я БЛЯ ЛИБУ БУДУ ЗАПУСКАТЬ?\n");
+			return 42;
+		#endif
+
+		fprintf(stderr, "Unsupported\n");
+		return 42;
 	}
 
 	char *cmd = NULL;

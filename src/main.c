@@ -19,7 +19,7 @@ int main(int argc, char **argv) {
 		return 0;
 	}
 	if (!strcmp("--version", argv[1])){
-		printf("Simplemake v0.3\n(C) Bogdan Yachmenev\nLicense: GPLv3\n");
+		printf("Simplemake v0.3.1\n(C) Bogdan Yachmenev\nLicense: GPLv3\n");
 		return 0;
 	}
 	if (!strcmp("--build", argv[1])){

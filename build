@@ -1,17 +1,17 @@
 [project]
 name = "simplemake"
 compiler = "gcc"
-flags = "-O2"
+flags = "-O3 -s"
 sources = ["src/*.c", "src/*/*.c"]
 includes = []
 
 [profile.debug]
 flags = "-Wall -Wextra -g -O0"
-defines = ["DEBUG"]
+defines = ["DEBUG", "ПАСХАЛКА", "ПАСХАЛКА2"]
 
 [profile.release]
 flags = "-O3 -s"
-defines = ["NDEBUG"]
+defines = ["NDEBUG",]
 
 [dependencies]
 lib_dirs = []

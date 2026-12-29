@@ -111,6 +111,18 @@ bool parse_config(const char *filepath, config *cfg) {
 	cfg->flags = read_string_field(project, "flags", "");
 	cfg->sources = read_string_array(project, "sources");
 	cfg->includes = read_string_array(project, "includes");
+	char *type = read_string_field(project, "type", "bin");
+
+	if (!strcmp("bin", type)){
+		cfg->type=TYPE_BIN;
+	}
+	else if (!strcmp("shared", type)){
+		cfg->type=TYPE_SHARED;
+	}
+	else if (!strcmp("static", type)){
+		cfg->type=TYPE_STATIC;
+	}
+
 
 	toml_table_t *profiles = toml_table_table(root, "profile");
 	cfg->debug = read_profile(profiles, "debug");

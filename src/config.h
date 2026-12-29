@@ -12,6 +12,11 @@ typedef struct {
 	char *flags;
 	StringArray defines;
 } Profile;
+typedef enum{
+	TYPE_STATIC,
+	TYPE_SHARED,
+	TYPE_BIN,
+} bintype;
 
 typedef struct {
 	// [project]
@@ -20,6 +25,7 @@ typedef struct {
 	char *flags;
 	StringArray sources;
 	StringArray includes;
+	bintype type;
 
 	// [profile]
 	Profile debug;

@@ -12,18 +12,41 @@ int install(int hasroot){
 		return err;
 	}
 	if (hasroot){
+		if (access("hooks/installroot.c", F_OK) == 0) {
+			int error = system("gcc hooks/installroot.c -o .build/hooks/installroot -O2");
+			if (error != 0){
+				fprintf(stderr, "hooks/installroot.c building error!\n");
+				return 1;
+			}
+			error = system("sudo ./.build/hooks/installroot");
+			if (error != 0){
+				printf("install.c running Error!");
+				return 2;
+			}
+			return 0;
+		}
 		config config;
 		parse_config("build", &config);
 		char *cmd = NULL;
 		size_t size = 0;
 		FILE *stream = open_memstream(&cmd, &size);
 
-		fprintf(stream, "sudo mv .build/bin/%s /usr/local/bin/%s", config.name, config.name);
+		if (config.type == TYPE_BIN){
+			fprintf(stream, "sudo mv .build/bin/%s /usr/local/bin/%s", config.name, config.name);
+		}
+		else if (config.type == TYPE_STATIC){
+			fprintf(stream, "sudo mv .build/lib/%s.a /usr/local/lib/%s.a", config.name, config.name);
+		}
+		else if (config.type == TYPE_SHARED){
+			fprintf(stream, "sudo mv .build/lib/%s.so /usr/local/lib/%s.so", config.name, config.name);
+		}
 		fclose(stream);
+
 		int err = system(cmd);
 		if(err){
 			return err;
 		}
+		
 		return 0;
 	}
 	if (access("hooks/install.c", F_OK) == 0) {
@@ -46,7 +69,15 @@ int install(int hasroot){
 		size_t size = 0;
 		FILE *stream = open_memstream(&cmd, &size);
 
-		fprintf(stream, "mv .build/bin/%s ~/.local/bin/%s", config.name, config.name);
+		if (config.type == TYPE_BIN){
+			fprintf(stream, "mv .build/bin/%s ~/.local/bin/%s", config.name, config.name);
+		}
+		else if (config.type == TYPE_STATIC){
+			fprintf(stream, "mv .build/lib/%s.a ~/.local/lib/%s.a", config.name, config.name);
+		}
+		else if (config.type == TYPE_SHARED){
+			fprintf(stream, "mv .build/lib/%s.so ~/.local/lib/%s.so", config.name, config.name);
+		}
 		fclose(stream);
 		err = system(cmd);
 		if(err){
@@ -93,6 +124,9 @@ int generate_clangd(void) {
 
 	for (int i = 0; i < config.includes.count; i++) {
 		fprintf(f, "        - -I%s\n", config.includes.items[i]);
+	}
+	for (int i = 0; i < config.debug.defines.count; i++) {
+		fprintf(f, "        - -D%s\n", config.debug.defines.items[i]);
 	}
 	fclose(f);
 

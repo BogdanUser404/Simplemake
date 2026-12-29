@@ -8,9 +8,6 @@
 
 int build(profile profle){
 	config config;
-	char *cmd = NULL;
-	size_t size = 0;
-	FILE *stream = open_memstream(&cmd, &size);
 	system("mkdir -p .build/bin");
 	system("mkdir -p .build/hooks");
 
@@ -32,15 +29,39 @@ int build(profile profle){
 		return 3;
 	}
 
+	bool isshared = false;
+	bool isstatic = false;
+
+	switch (config.type) {
+		case TYPE_BIN:{
+			break;
+		}
+		case TYPE_SHARED:{
+			isshared = true;
+			system("mkdir -p .build/lib");
+			break;
+		}
+
+		case TYPE_STATIC:{
+			isstatic = true;
+			system("mkdir -p .build/lib");
+			break;
+		}
+	}
+
+	char *cmd = NULL;
+	size_t size = 0;
+	FILE *stream = open_memstream(&cmd, &size);
+
 	if (profle == PROFILE_NONE){
-		fprintf(stream, "%s %s ", config.compiler, config.flags);
+		fprintf(stream, "%s -O2 %s ", config.compiler, config.flags);
 	}
 	if (profle == PROFILE_DEBUG){
 		if (config.debug.flags != NULL){
-			fprintf(stream, "%s %s ", config.compiler, config.debug.flags);
+			fprintf(stream, "%s -O0 %s ", config.compiler, config.debug.flags);
 		}
 		else{
-			fprintf(stream, "%s %s ", config.compiler, config.flags);
+			fprintf(stream, "%s -O0 %s ", config.compiler, config.flags);
 		}
 		for (int i = 0;i < config.debug.defines.count; i++){
 			fprintf(stream, "-D%s ", config.debug.defines.items[i]);
@@ -48,17 +69,22 @@ int build(profile profle){
 	}
 	if (profle == PROFILE_RELEASE){
 		if (config.release.flags != NULL){
-			fprintf(stream, "%s %s ", config.compiler, config.release.flags);
+			fprintf(stream, "%s -O2 %s ", config.compiler, config.release.flags);
 		}
 		else{
-			fprintf(stream, "%s %s ", config.compiler, config.flags);
+			fprintf(stream, "%s -O2 %s ", config.compiler, config.flags);
 		}
 		for (int i = 0;i < config.release.defines.count; i++){
 			fprintf(stream, "-D%s ", config.release.defines.items[i]);
 		}
 	}
 
-
+	if (isshared) {
+		fprintf(stream, " -shared -fPIC ");
+	}
+	if (isstatic) {
+		fprintf(stream, " -c -fPIC ");
+	}
 
 
 	if (config.web_headers.count > 0){
@@ -84,16 +110,28 @@ int build(profile profle){
 	for (int i = 0;i < config.sources.count; i++){
 		fprintf(stream, "%s ", config.sources.items[i]);
 	}
-	for (int i = 0; i < config.lib_dirs.count; i++){
-		fprintf(stream, "-L\"%s\" ", config.lib_dirs.items[i]);
+	if (!isstatic){
+		for (int i = 0; i < config.lib_dirs.count; i++){
+			fprintf(stream, "-L\"%s\" ", config.lib_dirs.items[i]);
+		}
+		for (int i = 0; i < config.libs.count; i++){
+			fprintf(stream, "-l\"%s\" ", config.libs.items[i]);
+		}
 	}
-	for (int i = 0; i < config.libs.count; i++){
-		fprintf(stream, "-l\"%s\" ", config.libs.items[i]);
-	}
-	fprintf(stream, "-o .build/bin/%s", config.name);
 
+	if (isshared){
+		fprintf(stream, "-o .build/lib/%s.so", config.name);
+	}
+	else if (isstatic) {
+		fprintf(stream, "&& rm -f .build/lib/%s.a && ar rcs .build/lib/%s.a *.o && rm -f *.o", config.name, config.name);
+	}
+	else{
+		fprintf(stream, "-o .build/bin/%s", config.name);
+	}
 	fclose(stream);
-	//printf("[BUILD] %s\n", cmd);
+	#ifdef DEBUG
+		printf("[DEBUG] run: %s\n", cmd);
+	#endif
 
 	int err = system(cmd);
 	free(cmd);

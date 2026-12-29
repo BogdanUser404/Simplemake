@@ -18,6 +18,15 @@ int test(profile profile){
 		return 3;
 	}
 
+	if(config.type != TYPE_BIN){
+		#ifdef ПАСХАЛКА2
+			fprintf(stderr, "У меня лапки,я не придумал способ тестить либы\n");
+			return 24;
+		#endif
+		fprintf(stderr, "Unsupported\n");
+		return 24;
+	}
+
 	if (access("hooks/pretest.c", F_OK) == 0) {
 		int error = system("gcc hooks/pretest.c -o .build/hooks/pretest -O2");
 		if (error != 0){
