@@ -26,6 +26,7 @@ Required section in every manifest.
 | `sources` | Path(s) to source files (supports Unix path wildcards) |
 | `includes` | Path(s) to header directories (supports Unix path wildcards) |
 | `type` | Project type bin(default)/share/static |
+| `standard` | Project C/C++ standard |
 
 ### `[dependencies]` Section
 
