@@ -1,17 +1,18 @@
 [project]
 name = "simplemake"
 compiler = "gcc"
-flags = "-O3 -s -std=c23"
+flags = "-O3 -s -Wall -Wextra"
 sources = ["src/*.c", "src/*/*.c"]
 includes = []
 type="bin"
+standard="gnu23"
 
 [profile.debug]
-flags = "-Wall -Wextra -g -O0 -std=c23"
+flags = "-Wall -Wextra -g -O0"
 defines = ["DEBUG"]
 
 [profile.release]
-flags = "-O3 -s -std=c23"
+flags = "-O3 -Wall -Wextra -s"
 defines = ["NDEBUG",]
 
 [dependencies]

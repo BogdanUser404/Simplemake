@@ -1,3 +1,3 @@
-Simplemake v0.3.2
+Simplemake v0.3.1.1
 (C) Bogdan Yachmenev.
 License: GPLv3.

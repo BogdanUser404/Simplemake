@@ -7,7 +7,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wunused-function"
+#pragma GCC diagnostic ignored "-Wsign-compare"
 #include <toml-c.h>
+#pragma GCC diagnostic pop
 
 static char *copy_str(const char *s) {
 	if (!s) return NULL;
@@ -111,7 +115,9 @@ bool parse_config(const char *filepath, config *cfg) {
 	cfg->flags = read_string_field(project, "flags", "");
 	cfg->sources = read_string_array(project, "sources");
 	cfg->includes = read_string_array(project, "includes");
+	cfg->standard = read_string_field(project, "standard", "gnu17");
 	char *type = read_string_field(project, "type", "bin");
+	
 
 	if (!strcmp("bin", type)){
 		cfg->type=TYPE_BIN;

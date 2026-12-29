@@ -54,14 +54,14 @@ int build(profile profle){
 	FILE *stream = open_memstream(&cmd, &size);
 
 	if (profle == PROFILE_NONE){
-		fprintf(stream, "%s -O2 %s ", config.compiler, config.flags);
+		fprintf(stream, "%s -O2 -std=%s %s ", config.standard, config.compiler, config.flags);
 	}
 	if (profle == PROFILE_DEBUG){
 		if (config.debug.flags != NULL){
-			fprintf(stream, "%s -O0 %s ", config.compiler, config.debug.flags);
+			fprintf(stream, "%s -O0 -std=%s %s ", config.compiler, config.standard , config.debug.flags);
 		}
 		else{
-			fprintf(stream, "%s -O0 %s ", config.compiler, config.flags);
+			fprintf(stream, "%s -O0 -std=%s %s ", config.compiler, config.standard, config.flags);
 		}
 		for (int i = 0;i < config.debug.defines.count; i++){
 			fprintf(stream, "-D%s ", config.debug.defines.items[i]);
@@ -69,10 +69,10 @@ int build(profile profle){
 	}
 	if (profle == PROFILE_RELEASE){
 		if (config.release.flags != NULL){
-			fprintf(stream, "%s -O2 %s ", config.compiler, config.release.flags);
+			fprintf(stream, "%s -O2 -std=%s %s ", config.compiler, config.standard, config.release.flags);
 		}
 		else{
-			fprintf(stream, "%s -O2 %s ", config.compiler, config.flags);
+			fprintf(stream, "%s -O2 -std=%s %s ", config.compiler, config.standard, config.flags);
 		}
 		for (int i = 0;i < config.release.defines.count; i++){
 			fprintf(stream, "-D%s ", config.release.defines.items[i]);

@@ -2,4 +2,6 @@
 CompileFlags:
     Compiler: gcc
     Add:
+        - -std=gnu23
         - -I.build/web_headers
+        - -DDEBUG

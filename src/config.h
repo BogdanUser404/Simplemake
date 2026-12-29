@@ -26,6 +26,7 @@ typedef struct {
 	StringArray sources;
 	StringArray includes;
 	bintype type;
+	char *standard;
 
 	// [profile]
 	Profile debug;
