@@ -11,7 +11,7 @@ optdepends=('clang: alternative C/C++ compiler')
 provides=('simplemake')
 conflicts=('simplemake')
 source=("${pkgname}-${pkgver}::${url}/releases/download/v${pkgver}/simplemake")
-sha256sums=('556577533ad743ca6899d72dc34ba60752ad9da0570fc74d7c13111801916e99')
+sha256sums=('f43c07deab2bb0eb13e8c772e700201aeaed1a10b636c1b1fd5bb9cf9cf516a9')
 
 package() {
     install -Dm755 "${srcdir}/${pkgname}-${pkgver}" "${pkgdir}/usr/bin/simplemake"
