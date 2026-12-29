@@ -12,7 +12,7 @@ if simplemake not installed:
 ```bash  
 ./build.sh && ./install.sh
 ```
-For arch based systems: 
+For Arch based systems: 
 ```bash
 makepkg -si 
 ```
