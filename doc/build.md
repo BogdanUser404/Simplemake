@@ -63,4 +63,4 @@ Hooks:
 | `pretest.c` | Runs before tests |
 | `posttest.c` | Runs after tests, if they succeed |
 | `install.c` | Runs when the `--install` flag is passed, overriding the default build system logic |
-| `installroot.c` | Runs when the `--install --root` flag is passed, overriding the default build system logic |
+| `installroot.c` | Runs as root, when the `--install --root` flag is passed, overriding the default build system logic |
