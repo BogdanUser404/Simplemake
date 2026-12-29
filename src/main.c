@@ -15,10 +15,12 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 	if (!strcmp("--help", argv[1])){
-		printf("Usage:\n simplemake --build - Build project\n simplemake --build --debug - Build Project in Debug mode \n simplemake --build --release - Build Project in Release mode\n \n simplemake --init <NAME> - Init project\n simplemake --help - Show this message\n simplemake --version - Show version\n simplemake --run - Run\n simplemake --test - Run Tests\n simplemake --install - Install the project.\n simplemake --install --root - Instal the project to /bin.\n simplemake --clangd - Generate clangd\n");
+		printf("Usage:\n simplemake --build - Build project\n simplemake --build --debug - Build Project in Debug mode \n simplemake --build --release - Build Project in Release mode\n \n simplemake --init <NAME> - Init project\n simplemake --help - Show this message\n simplemake --version - Show version\n \n simplemake --run - Run\n simplemake --run --debug - Run in Debug mode \n simplemake --run --release - Run in release mode \n \n simplemake --test - Run Tests\n simplemake --test --debug - Run Tests in Debug mode \n simplemake --test --release - Run Tests in Release mode\n \n simplemake --install - Install the project.\n simplemake --install --root - Install the project to /usr/local/bin.\n \n simplemake --clangd - Generate clangd\n");
+		return 0;
 	}
 	if (!strcmp("--version", argv[1])){
 		printf("Simplemake v0.3\n(C) Bogdan Yachmenev\nLicense: GPLv3\n");
+		return 0;
 	}
 	if (!strcmp("--build", argv[1])){
 		if (argc<3){
