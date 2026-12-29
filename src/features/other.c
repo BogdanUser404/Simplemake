@@ -6,10 +6,25 @@
 #include <unistd.h>
 #include <string.h>
 
-int install(){
+int install(int hasroot){
 	int err = build();
 	if(err){
 		return err;
+	}
+	if (hasroot){
+		config config;
+		parse_config("build", &config);
+		char *cmd = NULL;
+		size_t size = 0;
+		FILE *stream = open_memstream(&cmd, &size);
+
+		fprintf(stream, "sudo mv .build/bin/%s /usr/local/bin/%s", config.name, config.name);
+		fclose(stream);
+		int err = system(cmd);
+		if(err){
+			return err;
+		}
+		return 0;
 	}
 	if (access("hooks/install.c", F_OK) == 0) {
 		int error = system("gcc hooks/install.c -o .build/hooks/install -O2");

@@ -1,7 +1,6 @@
 //(C) Bogdan Yachmenev
 //License GPLv3 Or Later
 
-#define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
 #include <stdbool.h>
 #include <unistd.h>
@@ -12,11 +11,11 @@
 int main(int argc, char **argv) {
 	check();
 	if (argc < 2){
-		fprintf(stderr, "Try run simplemake --help");
+		fprintf(stderr, "Try run simplemake --help\n");
 		return 1;
 	}
 	if (!strcmp("--help", argv[1])){
-		printf("Usage:\n simplemake --build - Build project\n simplemake --init <NAME> - Init project\n simplemake --help - Show this message\n simplemake --version - Show version\n simplemake --run - Run\n simplemake --test - Run Tests\n simplemake --install - Install the project.\n simplemake --clangd - Generate clangd");
+		printf("Usage:\n simplemake --build - Build project\n simplemake --init <NAME> - Init project\n simplemake --help - Show this message\n simplemake --version - Show version\n simplemake --run - Run\n simplemake --test - Run Tests\n simplemake --install - Install the project.\n simplemake --install --root - Instal the project to /bin.\n simplemake --clangd - Generate clangd\n");
 	}
 	if (!strcmp("--version", argv[1])){
 		printf("Simplemake v0.3\n(C) Bogdan Yachmenev\nLicense: GPLv3\n");
@@ -34,8 +33,16 @@ int main(int argc, char **argv) {
 		return err;
 	}
 	if (!strcmp("--install", argv[1])){
-		int err = install();
-		return err;
+		if (argc<3){
+			int err = install(0);
+			return err;
+		}
+		else{
+			if (!strcmp("--root", argv[2])){
+				int err = install(1);
+				return err;
+			}
+		}
 	}
 	if (!strcmp("--clangd", argv[1])){
 		int err = generate_clangd();

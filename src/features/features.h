@@ -5,7 +5,7 @@ int build();
 int init_project(const char *name);
 int run(int argc, char **argv);
 int test();
-int install();
+int install(int);
 int generate_clangd();
 
 #endif

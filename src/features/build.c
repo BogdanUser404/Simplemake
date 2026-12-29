@@ -36,7 +36,7 @@ int build(){
 
 	if (config.web_headers.count > 0){
 		system("mkdir -p .build/web_headers");
-		fprintf(stream, "-I\".build/web_headers\" ");
+		fprintf(stream, "-isystem \".build/web_headers\" ");
 	}
 	char buf[4096];
 	for (int i = 0;i < config.web_headers.count; i++){
