@@ -6,7 +6,7 @@
 #include <unistd.h>
 #include <string.h>
 
-int build(){
+int build(profile profle){
 	config config;
 	char *cmd = NULL;
 	size_t size = 0;
@@ -31,7 +31,34 @@ int build(){
 	if (!res){
 		return 3;
 	}
-	fprintf(stream, "%s %s ", config.compiler, config.flags);
+
+	if (profle == PROFILE_NONE){
+		fprintf(stream, "%s %s ", config.compiler, config.flags);
+	}
+	if (profle == PROFILE_DEBUG){
+		if (config.debug.flags != NULL){
+			fprintf(stream, "%s %s ", config.compiler, config.debug.flags);
+		}
+		else{
+			fprintf(stream, "%s %s ", config.compiler, config.flags);
+		}
+		for (int i = 0;i < config.debug.defines.count; i++){
+			fprintf(stream, "-D%s ", config.debug.defines.items[i]);
+		}
+	}
+	if (profle == PROFILE_RELEASE){
+		if (config.release.flags != NULL){
+			fprintf(stream, "%s %s ", config.compiler, config.release.flags);
+		}
+		else{
+			fprintf(stream, "%s %s ", config.compiler, config.flags);
+		}
+		for (int i = 0;i < config.release.defines.count; i++){
+			fprintf(stream, "-D%s ", config.release.defines.items[i]);
+		}
+	}
+
+
 
 
 	if (config.web_headers.count > 0){

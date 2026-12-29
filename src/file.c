@@ -30,8 +30,7 @@ void check(void){
 
 	if (local_tm.tm_mon == 0 &&
 		local_tm.tm_mday == 1 &&
-		local_tm.tm_hour == 0 &&
-		local_tm.tm_min == 0) {
+		local_tm.tm_hour == 0){
 		print_new_year();
 	}
 }

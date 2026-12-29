@@ -1,10 +1,8 @@
 //(C) Bogdan Yachmenev
 //License GPLv3 Or Later
 
-#ifndef CONFIG_C
-#define CONFIG_C
-
 #include "config.h"
+
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -64,6 +62,24 @@ static void free_string_array(StringArray *arr) {
 	arr->count = 0;
 }
 
+static Profile read_profile(toml_table_t *profiles, const char *name) {
+	Profile p = {0};
+	if (!profiles) return p;
+
+	toml_table_t *tbl = toml_table_table(profiles, name);
+	if (!tbl) return p;
+
+	p.flags = read_string_field(tbl, "flags", NULL);
+	p.defines = read_string_array(tbl, "defines");
+	return p;
+}
+
+static void free_profile(Profile *p) {
+	if (!p) return;
+	free(p->flags);
+	free_string_array(&p->defines);
+}
+
 bool parse_config(const char *filepath, config *cfg) {
 	if (!filepath || !cfg) return false;
 	memset(cfg, 0, sizeof(config));
@@ -94,7 +110,12 @@ bool parse_config(const char *filepath, config *cfg) {
 	cfg->compiler = read_string_field(project, "compiler", "gcc");
 	cfg->flags = read_string_field(project, "flags", "");
 	cfg->sources = read_string_array(project, "sources");
-	cfg->includes= read_string_array(project, "includes");
+	cfg->includes = read_string_array(project, "includes");
+
+	toml_table_t *profiles = toml_table_table(root, "profile");
+	cfg->debug = read_profile(profiles, "debug");
+	cfg->release = read_profile(profiles, "release");
+
 	toml_table_t *deps = toml_table_table(root, "dependencies");
 	cfg->lib_dirs = read_string_array(deps, "lib_dirs");
 	cfg->libs = read_string_array(deps, "libs");
@@ -113,11 +134,13 @@ void free_config(config *cfg) {
 
 	free_string_array(&cfg->sources);
 	free_string_array(&cfg->includes);
+
+	free_profile(&cfg->debug);
+	free_profile(&cfg->release);
+
 	free_string_array(&cfg->lib_dirs);
 	free_string_array(&cfg->libs);
 	free_string_array(&cfg->web_headers);
 
 	memset(cfg, 0, sizeof(config));
 }
-
-#endif // CONFIG_C

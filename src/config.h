@@ -9,15 +9,28 @@ typedef struct {
 } StringArray;
 
 typedef struct {
+	char *flags;
+	StringArray defines;
+} Profile;
+
+typedef struct {
+	// [project]
 	char *name;
 	char *compiler;
 	char *flags;
 	StringArray sources;
 	StringArray includes;
+
+	// [profile]
+	Profile debug;
+	Profile release;
+
+	// [dependencies]
 	StringArray lib_dirs;
 	StringArray libs;
 	StringArray web_headers;
 } config;
+
 
 bool parse_config(const char *filepath, config *cfg);
 void free_config(config *cfg);

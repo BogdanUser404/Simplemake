@@ -6,8 +6,8 @@
 #include <unistd.h>
 #include <string.h>
 
-int run(int argc, char **argv) {
-	int err = build();
+int run(int argc, char **argv, profile profile) {
+	int err = build(profile);
 	if (err) {
 		return err;
 	}

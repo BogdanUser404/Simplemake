@@ -6,9 +6,9 @@
 #include <unistd.h>
 #include <string.h>
 
-int test(){
+int test(profile profile){
 	system("mkdir -p .build/test");
-	int err = build();
+	int err = build(profile);
 	if (err){
 		return err;
 	}

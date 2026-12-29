@@ -7,7 +7,7 @@
 #include <string.h>
 
 int install(int hasroot){
-	int err = build();
+	int err = build(PROFILE_RELEASE);
 	if(err){
 		return err;
 	}

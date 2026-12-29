@@ -1,10 +1,17 @@
 #ifndef FEATURES_H
 #define FEATURES_H
 
-int build();
+typedef enum {
+	PROFILE_NONE,
+	PROFILE_DEBUG,
+	PROFILE_RELEASE
+} profile;
+
+
+int build(profile);
 int init_project(const char *name);
-int run(int argc, char **argv);
-int test();
+int run(int argc, char **argv, profile);
+int test(profile);
 int install(int);
 int generate_clangd();
 

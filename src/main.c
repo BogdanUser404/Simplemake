@@ -15,22 +15,72 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 	if (!strcmp("--help", argv[1])){
-		printf("Usage:\n simplemake --build - Build project\n simplemake --init <NAME> - Init project\n simplemake --help - Show this message\n simplemake --version - Show version\n simplemake --run - Run\n simplemake --test - Run Tests\n simplemake --install - Install the project.\n simplemake --install --root - Instal the project to /bin.\n simplemake --clangd - Generate clangd\n");
+		printf("Usage:\n simplemake --build - Build project\n simplemake --build --debug - Build Project in Debug mode \n simplemake --build --release - Build Project in Release mode\n \n simplemake --init <NAME> - Init project\n simplemake --help - Show this message\n simplemake --version - Show version\n simplemake --run - Run\n simplemake --test - Run Tests\n simplemake --install - Install the project.\n simplemake --install --root - Instal the project to /bin.\n simplemake --clangd - Generate clangd\n");
 	}
 	if (!strcmp("--version", argv[1])){
 		printf("Simplemake v0.3\n(C) Bogdan Yachmenev\nLicense: GPLv3\n");
 	}
 	if (!strcmp("--build", argv[1])){
-		int err = build();
-		return err;
+		if (argc<3){
+			int err = build(PROFILE_NONE);
+			return err;
+		}
+		else{
+			if (!strcmp("--debug", argv[2])){
+				int err = build(PROFILE_DEBUG);
+				return err;
+			}
+			if (!strcmp("--release", argv[2])){
+				int err = build(PROFILE_RELEASE);
+				return err;
+			}
+			else{
+				fprintf(stderr, "Unknow mode %s\n", argv[3]);
+				return 6;
+			}
+		}
+		
 	}
 	if (!strcmp("--run", argv[1])){
-		int err = run(argc -2, argv +2);
-		return err;
+		if (argc<3){
+			int err = run(argc -2, argv +2, PROFILE_NONE);
+			return err;
+		}
+		else{
+			if (!strcmp("--debug", argv[2])){
+				int err = run(argc -3, argv +3, PROFILE_DEBUG);
+				return err;
+			}
+			if (!strcmp("--release", argv[2])){
+				int err = run(argc -3, argv +3, PROFILE_RELEASE);
+				return err;
+			}
+			else{
+				int err = run(argc -2, argv +2, PROFILE_NONE);
+				return err;
+			}
+		}
 	}
 	if (!strcmp("--test", argv[1])){
-		int err = test();
-		return err;
+		if (argc<3){
+			int err = test(PROFILE_NONE);
+			return err;
+		}
+		else{
+			if (!strcmp("--debug", argv[2])){
+				int err = test(PROFILE_DEBUG);
+				return err;
+			}
+			if (!strcmp("--release", argv[2])){
+				int err = test(PROFILE_RELEASE);
+				return err;
+			}
+			else{
+				fprintf(stderr, "Unknow mode %s\n", argv[3]);
+				return 6;
+			}
+		}
+		
 	}
 	if (!strcmp("--install", argv[1])){
 		if (argc<3){
@@ -41,6 +91,9 @@ int main(int argc, char **argv) {
 			if (!strcmp("--root", argv[2])){
 				int err = install(1);
 				return err;
+			}
+			else{
+				fprintf(stderr, "Unknow mode %s\n", argv[3]);
 			}
 		}
 	}
@@ -55,5 +108,10 @@ int main(int argc, char **argv) {
 		}
 		int err = init_project(argv[2]);
 		return err;
+	}
+
+	else{
+		fprintf(stderr, "Unknow argument, try simplemake --help\n");
+		return 1;
 	}
 }
