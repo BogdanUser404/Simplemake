@@ -4,6 +4,7 @@ compiler = "gcc"
 flags = "-O3 -s"
 sources = ["src/*.c", "src/*/*.c"]
 includes = []
+type="bin"
 
 [profile.debug]
 flags = "-Wall -Wextra -g -O0"
