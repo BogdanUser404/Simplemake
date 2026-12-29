@@ -12,10 +12,12 @@ flags = "-Wall -Wextra -g -O0"
 defines = ["DEBUG"]
 
 [profile.release]
-flags = "-O3 -Wall -Wextra -s"
-defines = ["NDEBUG",]
+flags = "-O3 -flto -ffunction-sections -fdata-sections -fno-unwind-tables -fno-asynchronous-unwind-tables -Wl,--gc-sections,--as-needed -s -Wall -Wextra"
+defines = ["NDEBUG"]
+
 
 [dependencies]
 lib_dirs = []
 libs = []
 web_headers = ["https://raw.githubusercontent.com/arp242/toml-c/refs/heads/main/header/toml-c.h"]
+git_dependencies = []

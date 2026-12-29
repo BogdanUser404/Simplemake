@@ -138,6 +138,7 @@ bool parse_config(const char *filepath, config *cfg) {
 	cfg->lib_dirs = read_string_array(deps, "lib_dirs");
 	cfg->libs = read_string_array(deps, "libs");
 	cfg->web_headers = read_string_array(deps, "web_headers");
+	cfg->git_libs = read_string_array(deps, "git_dependencies");
 
 	toml_free(root);
 	return true;

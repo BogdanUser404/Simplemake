@@ -37,6 +37,7 @@ Optional section.
 | `lib_dirs` | Paths to directories containing libraries |
 | `libs` | List of libraries to link |
 | `web_headers` | URLs to header files downloaded from the web |
+| `git_dependencies` | URLs to Git repositories with libraries |
 
 ### `[profile.debug]` & `[profile.release]` Sections
 Optional sections that configure the `debug` and `release` build profiles.

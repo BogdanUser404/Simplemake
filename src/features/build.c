@@ -48,6 +48,30 @@ int build(profile profle){
 			break;
 		}
 	}
+	if (config.git_libs.count > 0) {
+		system("mkdir -p ~/.cache/simplemake");
+		for (int i = 0; i < config.git_libs.count; i++) {
+			char buf[4096];
+			snprintf(buf, sizeof(buf),
+				"hash=$(printf '%%s' \"%s\" | sha256sum | cut -d' ' -f1) && "
+				"dir=~/.cache/simplemake/\"$hash\" && "
+				"if [ -d \"$dir\" ]; then "
+					"(cd \"$dir\" && old=$(git rev-parse HEAD) && git pull -q && "
+					"if [ \"$old\" != \"$(git rev-parse HEAD)\" ]; then simplemake --install; fi); "
+				"else "
+					"git clone --depth 1 \"%s\" \"$dir\" && "
+					"(cd \"$dir\" && simplemake --install); "
+				"fi",
+				config.git_libs.items[i],
+				config.git_libs.items[i]
+			);
+
+			if (system(buf) != 0) {
+				fprintf(stderr, "Failed to install git_lib: %s\n", config.git_libs.items[i]);
+				return 1;
+			}
+		}
+	}
 
 	char *cmd = NULL;
 	size_t size = 0;

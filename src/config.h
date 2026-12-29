@@ -36,6 +36,7 @@ typedef struct {
 	StringArray lib_dirs;
 	StringArray libs;
 	StringArray web_headers;
+	StringArray git_libs;
 } config;
 
 
