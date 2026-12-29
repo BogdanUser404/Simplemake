@@ -36,6 +36,15 @@ Optional section.
 | `libs` | List of libraries to link |
 | `web_headers` | URLs to header files downloaded from the web |
 
+### `[profile.debug]` & `[profile.release]` Sections
+Optional sections that configure the `debug` and `release` build profiles.
+
+| Field | Description |
+| :--- | :--- |
+| `flags` | Completely overrides `flags` from `[project]` |
+| `defines` | Preprocessor macros defined when building in this mode (supports value assignment, e.g., `KEY=VALUE`) |
+
+
 #### More about `web_headers`
 
 Files are saved under the same filename they have on the server.  

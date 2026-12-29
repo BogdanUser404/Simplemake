@@ -4,15 +4,10 @@ A simple build tool for C.
 Allows linking system libraries and downloading single-header dependencies from the web.
 
 ## Installation
-if simplemake v0.2 installed: 
+if simplemake installed: 
 ```bash 
-simplemake --install 
+simplemake --install # or simplemake --install --root
 ``` 
-if simplemake v0.1 installed: 
-```bash
-simplemake --build 
-./install.sh 
-```
 if simplemake not installed: 
 ```bash  
 ./build.sh && ./install.sh
