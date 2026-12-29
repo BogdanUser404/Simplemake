@@ -7,9 +7,20 @@
 #include <string.h>
 
 int build(profile profle){
+
+	if (profle==MODE_ROOT){
+		#ifdef ПАСХАЛКА3
+			fprintf(stderr, "ТЫ ЧЁ ЕБЛАН ПЕРЕДАВАТЬ --root в BUILD??\n");
+			return 1;
+		#endif
+		fprintf(stderr, "Mode --root not supported in build\n");
+		return 1;
+	}
+
 	config config;
 	system("mkdir -p .build/bin");
 	system("mkdir -p .build/hooks");
+
 
 	if (access("hooks/build.c", F_OK) == 0) {
 		int error = system("gcc hooks/build.c -o .build/hooks/build -O2");
@@ -78,7 +89,7 @@ int build(profile profle){
 	FILE *stream = open_memstream(&cmd, &size);
 
 	if (profle == PROFILE_NONE){
-		fprintf(stream, "%s -O2 -std=%s %s ", config.standard, config.compiler, config.flags);
+		fprintf(stream, "%s -O2 -std=%s %s ", config.compiler, config.standard, config.flags);
 	}
 	if (profle == PROFILE_DEBUG){
 		if (config.debug.flags != NULL){
@@ -131,6 +142,7 @@ int build(profile profle){
 	for (int i = 0;i < config.includes.count; i++){
 		fprintf(stream, "-I%s ", config.includes.items[i]);
 	}
+	fprintf(stream, "-I$HOME/.local/include ");
 	for (int i = 0;i < config.sources.count; i++){
 		fprintf(stream, "%s ", config.sources.items[i]);
 	}
@@ -138,6 +150,7 @@ int build(profile profle){
 		for (int i = 0; i < config.lib_dirs.count; i++){
 			fprintf(stream, "-L\"%s\" ", config.lib_dirs.items[i]);
 		}
+		fprintf(stream, "-L$HOME/.local/lib ");
 		for (int i = 0; i < config.libs.count; i++){
 			fprintf(stream, "-l\"%s\" ", config.libs.items[i]);
 		}
