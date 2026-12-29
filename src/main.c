@@ -35,7 +35,7 @@ int main(int argc, char **argv) {
 				return err;
 			}
 			else{
-				fprintf(stderr, "Unknow mode %s\n", argv[3]);
+				fprintf(stderr, "Unknow mode %s\n", argv[2]);
 				return 6;
 			}
 		}
@@ -76,7 +76,7 @@ int main(int argc, char **argv) {
 				return err;
 			}
 			else{
-				fprintf(stderr, "Unknow mode %s\n", argv[3]);
+				fprintf(stderr, "Unknow mode %s\n", argv[2]);
 				return 6;
 			}
 		}
@@ -93,7 +93,8 @@ int main(int argc, char **argv) {
 				return err;
 			}
 			else{
-				fprintf(stderr, "Unknow mode %s\n", argv[3]);
+				fprintf(stderr, "Unknow mode %s\n", argv[2]);
+				return 6;
 			}
 		}
 	}
