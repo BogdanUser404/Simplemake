@@ -1,0 +1,93 @@
+#include "features.h"
+#include <stdio.h>
+#include "../config.h"
+#include <stdbool.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <string.h>
+
+int build(){
+	config config;
+	char *cmd = NULL;
+	size_t size = 0;
+	FILE *stream = open_memstream(&cmd, &size);
+	system("mkdir -p .build/bin");
+	system("mkdir -p .build/hooks");
+
+	if (access("hooks/build.c", F_OK) == 0) {
+		int error = system("gcc hooks/build.c -o .build/hooks/build -O2");
+		if (error != 0){
+			fprintf(stderr, "hooks/build.c building error!\n");
+			return 1;
+		}
+		error = system("./.build/hooks/build");
+		if (error != 0){
+			printf("build.c running Error!");
+			return 2;
+		}
+	}
+
+	bool res = parse_config("build", &config);
+	if (!res){
+		return 3;
+	}
+	fprintf(stream, "%s %s ", config.compiler, config.flags);
+
+
+	if (config.web_headers.count > 0){
+		system("mkdir -p .build/web_headers");
+		fprintf(stream, "-I\".build/web_headers\" ");
+	}
+	char buf[4096];
+	for (int i = 0;i < config.web_headers.count; i++){
+		snprintf(buf, sizeof(buf), "%s \"%s\"","wget -nc -P .build/web_headers", config.web_headers.items[i]); 
+		int err = system(buf);
+		if (err != 0){
+			fprintf(stderr, "Failed to download: %s\n", config.web_headers.items[i]);
+			fclose(stream);
+			free(cmd);
+			free_config(&config);
+			return 4;
+		}
+	}
+	
+	for (int i = 0;i < config.includes.count; i++){
+		fprintf(stream, "-I%s ", config.includes.items[i]);
+	}
+	for (int i = 0;i < config.sources.count; i++){
+		fprintf(stream, "%s ", config.sources.items[i]);
+	}
+	for (int i = 0; i < config.lib_dirs.count; i++){
+		fprintf(stream, "-L\"%s\" ", config.lib_dirs.items[i]);
+	}
+	for (int i = 0; i < config.libs.count; i++){
+		fprintf(stream, "-l\"%s\" ", config.libs.items[i]);
+	}
+	fprintf(stream, "-o .build/bin/%s", config.name);
+
+	fclose(stream);
+	//printf("[BUILD] %s\n", cmd);
+
+	int err = system(cmd);
+	free(cmd);
+	free_config(&config);
+
+	if (err != 0) {
+		fprintf(stderr, "Compilation failed!\n");
+		return 1;
+	}
+	if (access("hooks/postbuild.c", F_OK) == 0) {
+		int error = system("gcc hooks/postbuild.c -o .build/hooks/postbuild -O2");
+		if (error != 0){
+			fprintf(stderr, "hooks/postbuild.c building error!\n");
+			return 1;
+		}
+		error = system("./.build/hooks/postbuild");
+		if (error != 0){
+			fprintf(stderr, "hooks/postbuild.c running Error!");
+			return 2;
+		}
+	}
+
+	return 0;
+}

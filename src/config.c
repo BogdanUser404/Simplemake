@@ -4,30 +4,12 @@
 #ifndef CONFIG_C
 #define CONFIG_C
 
+#include "config.h"
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <toml-c.h>
-
-typedef struct {
-	char **items;
-	int count;
-} StringArray;
-
-typedef struct {
-	// [project]
-	char *name;
-	char *compiler;
-	char *flags;
-	StringArray sources;
-	StringArray includes;
-
-	// [dependencies]
-	StringArray lib_dirs;
-	StringArray libs;
-	StringArray web_headers;
-} config;
 
 static char *copy_str(const char *s) {
 	if (!s) return NULL;

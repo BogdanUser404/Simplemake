@@ -2,7 +2,7 @@
 name = "simplemake"
 compiler = "gcc"
 flags = "-O3"
-sources = ["src/main.c"]
+sources = ["src/*.c", "src/*/*.c"]
 includes = []
 
 [dependencies]
