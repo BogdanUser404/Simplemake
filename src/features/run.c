@@ -26,6 +26,20 @@ int run(int argc, char **argv, profile profile) {
 		return 42;
 	}
 
+	if (access("hooks/run.c", F_OK) == 0) {
+		int error = system("gcc hooks/run.c -o .build/hooks/run -O2");
+		if (error != 0){
+			fprintf(stderr, "hooks/run.c building error!\n");
+			return 1;
+		}
+		error = system("./.build/hooks/run");
+		if (error != 0){
+			printf("run.c running Error!");
+			return 2;
+		}
+		return 0;
+	}
+
 	char *cmd = NULL;
 	size_t size = 0;
 	FILE *stream = open_memstream(&cmd, &size);

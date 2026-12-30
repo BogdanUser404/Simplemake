@@ -65,4 +65,25 @@ Hooks:
 | `pretest.c` | Runs before tests |
 | `posttest.c` | Runs after tests, if they succeed |
 | `install.c` | Runs when the `--install` flag is passed, overriding the default build system logic |
-| `installroot.c` | Runs as root, when the `--install --root` flag is passed, overriding the default build system logic |
+| `installroot.c` | Runs as root, when the `--install --root` flag is passed, overriding the default build system 
+logic |
+| `run.c` | Runs when the `--run` flag is passed, overriding the default build system logic | 
+
+## Workspace
+ 
+Workspaces allow you to conveniently organize projects consisting of multiple binaries. 
+The workspace configuration file, `workspace`, is located in the root directory of the workspace. 
+ 
+Its single `projects` array contains paths to the project roots. 
+Projects are built strictly in the order they are listed in `projects`. 
+Workspaces have their own hooks in addition to the hooks of the projects within them. 
+  
+Example 
+```
+[workspace]
+projects=[
+	"src/lib",
+	"src/core",
+	"src/cli"
+]
+```
