@@ -10,24 +10,12 @@ int run(int argc, char **argv, profile profile) {
 	if (err) {
 		return err;
 	}
-
 	workspace workspace = {0};
 	config config = {0};
 	if (!parse_config("build", &config) && !parse_workspace(&workspace)) {
 		return 3;
 	}
 	free_workspace(&workspace);
-
-	if (config.type == TYPE_STATIC){
-		#ifdef ПАСХАЛКА
-			fprintf(stderr, "КАК Я БЛЯ ЛИБУ БУДУ ЗАПУСКАТЬ?\n");
-			return 42;
-		#endif
-
-		fprintf(stderr, "Unsupported\n");
-		return 42;
-	}
-
 	if (access("hooks/run.c", F_OK) == 0) {
 		int error = system("gcc hooks/run.c -o .build/hooks/run -O2");
 		if (error != 0){
@@ -40,6 +28,16 @@ int run(int argc, char **argv, profile profile) {
 			return 2;
 		}
 		return 0;
+	}
+
+	if (config.type == TYPE_STATIC){
+		#ifdef ПАСХАЛКА
+			fprintf(stderr, "КАК Я БЛЯ ЛИБУ БУДУ ЗАПУСКАТЬ?\n");
+			return 42;
+		#endif
+
+		fprintf(stderr, "Unsupported\n");
+		return 42;
 	}
 
 	char *cmd = NULL;
