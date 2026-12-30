@@ -11,10 +11,12 @@ int run(int argc, char **argv, profile profile) {
 		return err;
 	}
 
-	config config;
-	if (!parse_config("build", &config)) {
+	workspace workspace = {0};
+	config config = {0};
+	if (!parse_config("build", &config) && !parse_workspace(&workspace)) {
 		return 3;
 	}
+	free_workspace(&workspace);
 
 	if (config.type == TYPE_STATIC){
 		#ifdef ПАСХАЛКА
