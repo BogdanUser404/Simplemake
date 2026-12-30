@@ -16,7 +16,7 @@ int run(int argc, char **argv, profile profile) {
 		return 3;
 	}
 
-	if (config.type != TYPE_BIN){
+	if (config.type == TYPE_STATIC){
 		#ifdef ПАСХАЛКА
 			fprintf(stderr, "КАК Я БЛЯ ЛИБУ БУДУ ЗАПУСКАТЬ?\n");
 			return 42;
@@ -44,7 +44,13 @@ int run(int argc, char **argv, profile profile) {
 	size_t size = 0;
 	FILE *stream = open_memstream(&cmd, &size);
 
-	fprintf(stream, "./.build/bin/%s", config.name);
+
+	if (config.type == TYPE_BIN){
+		fprintf(stream, "./.build/bin/%s", config.name);
+	}
+	else if (config.type == TYPE_SHARED){
+		fprintf(stream, "./.build/bin/%s.so", config.name);
+	}
 	for (int i = 0; i < argc; i++) {
 		fprintf(stream, " \"%s\"", argv[i]);
 	}
