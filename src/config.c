@@ -2,8 +2,6 @@
 //License GPLv3 Or Later
 
 #include "config.h"
-
-#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -162,4 +160,26 @@ void free_config(config *cfg) {
 	free_string_array(&cfg->web_headers);
 
 	memset(cfg, 0, sizeof(config));
+}
+
+bool parse_workspace(workspace *workspacecfg){
+	FILE *fp = fopen("workspace", "r");
+	if (!fp) {
+		perror("Error open file!");
+		return false;
+	}
+
+	char errbuf[256];
+	toml_table_t *root = toml_parse_file(fp, errbuf, sizeof(errbuf));
+	fclose(fp);
+
+	toml_table_t *workspace = toml_table_table(root, "workspace");
+	workspacecfg->projects = read_string_array(workspace, "projects");
+
+	toml_free(root);
+	return true;
+}
+
+void free_workspace(workspace *workspacecfg){
+	free_string_array(&workspacecfg->projects);
 }

@@ -1,8 +1,6 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
-#include <stdbool.h>
-
 typedef struct {
 	char **items;
 	int count;
@@ -17,6 +15,11 @@ typedef enum{
 	TYPE_SHARED,
 	TYPE_BIN,
 } bintype;
+
+typedef struct{
+	// [workspace]
+	StringArray projects;
+} workspace;
 
 typedef struct {
 	// [project]
@@ -42,5 +45,7 @@ typedef struct {
 
 bool parse_config(const char *filepath, config *cfg);
 void free_config(config *cfg);
+bool parse_workspace(workspace *workspacecfg);
+void free_workspace(workspace *workspacecfg);
 
 #endif

@@ -2,7 +2,6 @@
 //License GPLv3 Or Later
 
 #include <stdio.h>
-#include <stdbool.h>
 #include <unistd.h>
 #include "file.h"
 #include <string.h>

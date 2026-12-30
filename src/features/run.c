@@ -1,8 +1,6 @@
 #include "features.h"
-#include <math.h>
 #include <stdio.h>
 #include "../config.h"
-#include <stdbool.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <string.h>

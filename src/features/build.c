@@ -1,7 +1,6 @@
 #include "features.h"
 #include <stdio.h>
 #include "../config.h"
-#include <stdbool.h>
 #include <stdlib.h>
 #include <unistd.h>
 #include <string.h>
@@ -17,7 +16,7 @@ int build(profile profle){
 		return 1;
 	}
 
-	config config;
+	config config = {0};
 	system("mkdir -p .build/bin");
 	system("mkdir -p .build/hooks");
 
@@ -26,12 +25,40 @@ int build(profile profle){
 		int error = system("gcc hooks/build.c -o .build/hooks/build -O2");
 		if (error != 0){
 			fprintf(stderr, "hooks/build.c building error!\n");
+			free_config(&config);
 			return 1;
 		}
 		error = system("./.build/hooks/build");
 		if (error != 0){
 			printf("build.c running Error!");
+			free_config(&config);
 			return 2;
+		}
+	}
+	if (access("workspace", F_OK) == 0){
+		workspace workspace;
+		if (parse_workspace(&workspace)){
+			char buf[1024];
+			for (int i = 0;i < workspace.projects.count; i++){
+				int n = snprintf(buf, sizeof(buf), "cd \"%s\" && simplemake --build", workspace.projects.items[i]);
+				if (n < 0 || n >= sizeof(buf)){
+					free_workspace(&workspace);
+					free_config(&config);
+					return 1;
+				}
+				else{
+					if(system(buf)){
+						free_workspace(&workspace);
+						free_config(&config);
+						return 1;
+					}
+				}
+			}
+			free_workspace(&workspace);
+			goto POSTBUILD;
+		}
+		else{
+			fprintf(stderr, "Workspace parsing error!\n");
 		}
 	}
 
@@ -170,14 +197,17 @@ int build(profile profle){
 		printf("[DEBUG] run: %s\n", cmd);
 	#endif
 
+
 	int err = system(cmd);
 	free(cmd);
-	free_config(&config);
-
-	if (err != 0) {
+	if (err) {
 		fprintf(stderr, "Compilation failed!\n");
 		return 1;
 	}
+
+	POSTBUILD:
+	free_config(&config);
+
 	if (access("hooks/postbuild.c", F_OK) == 0) {
 		int error = system("gcc hooks/postbuild.c -o .build/hooks/postbuild -O2");
 		if (error != 0){
