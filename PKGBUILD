@@ -1,6 +1,6 @@
 # Maintainer: Bogdan Yachmenev <yachmenevbogdan350@gmail.com>
 pkgname=simplemake-bin
-pkgver=0.3.2
+pkgver=0.4
 pkgrel=1
 pkgdesc="Simple C/C++ make system"
 arch=('x86_64')
